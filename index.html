@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Портал — dronepoint_arex_pro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh; background: #0d1017; color: #f3f4f6; padding-bottom: 50px; }
+  .hidden { display: none !important; }
+
+  #auth-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0b0d12 0%, #171c28 100%); padding: 20px;
+  }
+  .auth-card {
+    background: #161a24; border: 1px solid rgba(255,255,255,0.08); border-radius: 22px;
+    padding: 32px; width: 100%; max-width: 390px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .badge { background: #2563eb; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+  .input {
+    width: 100%; background: #202534; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+    padding: 12px 14px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none;
+  }
+  .input:focus { border-color: #3b82f6; }
+  .btn {
+    background: #2563eb; color: #fff; border: none; border-radius: 11px;
+    padding: 11px 16px; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn-green { background: #059669; }
+  .btn-green:hover { background: #047857; }
+  .btn-red { background: #dc2626; }
+  .btn-red:hover { background: #b91c1c; }
+  .btn-gray { background: #262c3d; color: #d1d5db; }
+  .btn-gray:hover { background: #323a50; }
+  .btn-sm { padding: 7px 12px; font-size: 12px; }
+
+  .alarm-banner {
+    background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
+    color: #fff; padding: 12px 18px; text-align: center; font-weight: 800; font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.25); letter-spacing: 0.3px;
+    animation: pulseAlarm 1.5s infinite;
+  }
+  .alarm-banner.allclear { background: linear-gradient(90deg, #065f46, #059669, #065f46); animation: none; }
+  @keyframes pulseAlarm { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+
+  .ticker {
+    background: #131722; border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 7px 16px; font-size: 12px; color: #9ca3af; text-align: center;
+    display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .game-clock-pill {
+    background: rgba(37, 99, 235, 0.18); border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #93c5fd; padding: 3px 10px; border-radius: 8px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .game-clock-pill.night { background: rgba(139, 92, 246, 0.18); border-color: rgba(167, 139, 250, 0.35); color: #c4b5fd; }
+
+  header {
+    max-width: 1100px; margin: 0 auto; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; background: #2563eb;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+  }
+  .global-switcher { max-width: 1100px; margin: 16px auto 0; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .global-switcher button {
+    background: #171b26; border: 1px solid rgba(255,255,255,0.07); color: #9ca3af;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .global-switcher button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .notif-dot {
+    display: inline-block; background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 1px 6px; border-radius: 99px; margin-left: 6px;
+  }
+
+  .main-wrap { max-width: 1100px; margin: 18px auto; padding: 0 20px; }
+  .card { background: #161a24; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 22px; margin-bottom: 16px; }
+
+  .bank-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .bank-grid { grid-template-columns: 1fr; } }
+  .bank-card-visual {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0f172a 100%);
+    border-radius: 20px; padding: 22px; color: #fff; box-shadow: 0 12px 30px rgba(29,78,216,0.25);
+  }
+  .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat-box { background: #1d2230; border-radius: 14px; padding: 12px 14px; }
+  .history-tabs { display: flex; gap: 6px; margin: 12px 0; }
+  .history-tabs button {
+    background: #202534; border: none; color: #9ca3af; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .history-tabs button.active { background: #2563eb; color: #fff; }
+  .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .tx-icon {
+    width: 34px; height: 34px; border-radius: 10px; background: #15342b; color: #34d399;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .tx-icon.out { background: #3b181e; color: #f87171; }
+
+  .bank-msg-box { background: #1a2030; border: 1px solid rgba(59,130,246,0.28); border-radius: 14px; padding: 12px 14px; margin-top: 14px; }
+  .bank-msg-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+  .bank-msg-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+  .m-card {
+    background: #1a1f2c; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px;
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .m-emoji { font-size: 34px; margin-bottom: 10px; }
+
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sub-tabs button { background: #202534; border: none; color: #9ca3af; padding: 9px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+  .sub-tabs button.active { background: #2563eb; color: #fff; }
+  .doc-box {
+    max-width: 460px; background: linear-gradient(145deg, #1b2234, #141926);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 22px;
+  }
+  .wanted-banner {
+    margin-top: 14px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    background: rgba(16,185,129,0.15); color: #34d399; text-align: center;
+  }
+  .wanted-banner.active { background: rgba(239,68,68,0.2); color: #f87171; }
+  .reserv-box {
+    max-width: 460px; background: linear-gradient(145deg, #272720, #191a16);
+    border: 1px solid rgba(234,179,8,0.25); border-radius: 20px; padding: 22px;
+  }
+
+  .rtek-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .table-scroll { overflow-x: auto; }
+  .rtek-table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  .rtek-table th, .rtek-table td { border: 1px solid rgba(255,255,255,0.08); padding: 8px 6px; min-width: 48px; }
+  .rtek-table th { background: #1d2230; color: #9ca3af; }
+  .rtek-table th.now-hour { background: #2563eb; color: #fff; }
+  .rtek-off { background: rgba(250,204,21,0.22); color: #facc15; font-weight: 700; }
+  .rtek-now-col { outline: 2px solid #3b82f6; outline-offset: -2px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal-card {
+    background: #161a24; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+    padding: 24px; width: 100%; max-width: 400px;
+  }
+  .push-toast {
+    position: fixed; bottom: 20px; right: 20px; max-width: 350px;
+    background: #1e293b; border: 1px solid rgba(59,130,246,0.55);
+    color: #fff; padding: 14px 16px; border-radius: 14px; font-size: 13px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 250;
+  }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span class="badge">PORTAL</span>
+      <strong style="font-size:18px;">dronepoint_arex_pro</strong>
+    </div>
+    <p style="font-size:13px;color:#8b95a5;margin-bottom:18px;">Единый портал: Радовск Банк, Маркет, Реестр, Резерв+ и РТЕК</p>
+    <input type="text" id="login-nick" class="input" placeholder="Введите ваш игровой ник" onkeydown="if(event.key==='Enter') loginOrRegister()">
+    <button class="btn" style="width:100%;padding:13px;" onclick="loginOrRegister()">Войти в портал</button>
+    <div id="auth-status" style="margin-top:10px;font-size:12px;text-align:center;color:#9ca3af;"></div>
+  </div>
+</div>
+
+<div id="app-container" class="hidden">
+  <div id="alarm-banner" class="alarm-banner hidden">
+    🚨 ВНИМАНИЕ! ВОЗДУШНАЯ ТРЕВОГА! Немедленно пройдите в укрытие!
+  </div>
+
+  <div class="ticker" id="ticker">
+    <span id="game-clock-badge" class="game-clock-pill">☀️ Игровое время: 12:00 (День 1)</span>
+    <span id="ticker-sub">Только для игры • dronepoint_arex_pro</span>
+  </div>
+
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="avatar" id="hdr-initials">ИГ</div>
+      <div>
+        <div style="font-weight:700;font-size:15px;" id="bank-username">Игрок</div>
+        <div style="font-size:12px;color:#8b95a5;" id="bank-role">Житель</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button id="sound-toggle-btn" class="btn btn-green btn-sm" onclick="toggleSound()">🔊 Звук: ВКЛ</button>
+      <button class="btn btn-gray btn-sm" onclick="pollLiveUpdates()">↻ Обновить</button>
+      <button class="btn btn-red btn-sm" onclick="logout()">Сменить ник</button>
+    </div>
+  </header>
+
+  <nav class="global-switcher">
+    <button id="tab-bank" class="active" onclick="switchGlobalTab('bank')">💳 Радовск Банк <span id="bank-notif-badge" class="notif-dot hidden">NEW</span></button>
+    <button id="tab-market" onclick="switchGlobalTab('market')">🛍️ Маркет</button>
+    <button id="tab-registry" onclick="switchGlobalTab('registry')">🪪 Дія / Реестр</button>
+    <button id="tab-rtek" onclick="switchGlobalTab('rtek')">⚡ График РТЕК</button>
+  </nav>
+
+  <main class="main-wrap">
+    <!-- БАНК -->
+    <section id="section-bank">
+      <div class="bank-grid">
+        <div>
+          <div class="bank-card-visual">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+              <strong style="letter-spacing:1px;font-size:14px;">РАДОВСК БАНК</strong>
+              <span id="card-initials" style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px;font-weight:800;font-size:12px;">ИГ</span>
+            </div>
+            <div style="font-size:12px;opacity:0.8;">Доступный баланс</div>
+            <div id="bank-balance" style="font-size:32px;font-weight:800;margin:4px 0 20px;">0 Ч$</div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.85;">
+              <span id="card-holder">ИГРОК • ЖИТЕЛЬ</span>
+              <span id="card-cvv">CVV: 000</span>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button class="btn" onclick="openTransferModal()">↗ Перевести</button>
+            <button class="btn btn-green" onclick="claimDailyBonus()">🛡️ Сбор 100 Ч$</button>
+            <button class="btn btn-gray" onclick="depositBonus()">💰 Депозит +250 Ч$</button>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <div style="font-size:12px;color:#9ca3af;">Поступления</div>
+              <div id="stat-in" style="font-size:16px;font-weight:700;color:#34d399;margin-top:4px;">+0 Ч$</div>
+            </div>
+            <div class="stat-box">
+              <div style="font-size:12px;color:#9ca3af;">Расходы</div>
+              <div id="stat-out" style="font-size:16px;font-weight:700;color:#f87171;margin-top:4px;">-0 Ч$</div>
+            </div>
+          </div>
+
+          <div class="bank-msg-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;">📩 Сообщения от Радовск Банка</strong>
+              <span id="bank-msg-count" class="badge">0</span>
+            </div>
+            <div id="bank-msg-list">
+              <div style="font-size:12px;color:#6b7280;">Нет новых уведомлений</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:16px;">История операций</strong>
+            <span id="tx-count" style="font-size:12px;color:#9ca3af;">Операций: 0</span>
+          </div>
+          <div class="history-tabs">
+            <button id="filter-all" class="active" onclick="setHistoryFilter('all')">Все</button>
+            <button id="filter-in" onclick="setHistoryFilter('in')">Доходы</button>
+            <button id="filter-out" onclick="setHistoryFilter('out')">Расходы</button>
+          </div>
+          <div id="tx-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МАРКЕТ -->
+    <section id="section-market" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <strong style="font-size:18px;">Городской Маркет</strong>
+          <div id="market-balance" style="font-size:13px;color:#9ca3af;margin-top:4px;">Ваш баланс: 0 Ч$</div>
+        </div>
+        <button class="btn btn-green" onclick="openMarketModal()">+ Выставить товар</button>
+      </div>
+      <div id="market-list" class="market-grid"></div>
+    </section>
+
+    <!-- РЕЕСТР И РЕЗЕРВ+ -->
+    <section id="section-registry" class="hidden">
+      <div class="sub-tabs">
+        <button id="sub-passport" class="active" onclick="switchRegistrySub('passport')">🪪 Паспорт / Реестр</button>
+        <button id="sub-reserv" onclick="switchRegistrySub('reserv')">🪖 Резерв+</button>
+      </div>
+
+      <div id="registry-passport-box" class="doc-box">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+          <div class="avatar" id="doc-initials" style="width:48px;height:48px;font-size:18px;">ИГ</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;" id="doc-nick">Игрок</div>
+            <div style="font-size:12px;color:#93c5fd;" id="doc-rp">РП-номер: РП-00000000</div>
+          </div>
+        </div>
+        <div style="font-size:14px;line-height:1.9;color:#d1d5db;">
+          <div>Возраст в РП: <strong id="doc-age">19 лет</strong> <button class="btn btn-gray btn-sm" style="margin-left:8px;" onclick="changeAge()">Изменить</button></div>
+          <div>Должность / Роль: <strong id="doc-role">Житель</strong></div>
+          <div>Статус реестра: <strong id="doc-wanted-txt">В розыске не числится</strong></div>
+        </div>
+        <div id="doc-wanted-banner" class="wanted-banner">В розыске не числится</div>
+      </div>
+
+      <div id="registry-reserv-box" class="reserv-box hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <strong style="color:#facc15;font-size:15px;">РЕЗЕРВ+ • ВОИНСКИЙ УЧЁТ</strong>
+          <span class="badge" style="background:#ca8a04;">РП ДОКУМЕНТ</span>
+        </div>
+        <div style="font-size:14px;line-height:1.9;color:#e5e7eb;margin-bottom:16px;">
+          <div>Гражданин: <strong id="res-nick">Игрок</strong></div>
+          <div>Возраст: <strong id="res-age">19</strong></div>
+          <div>Номер в реестре: <strong id="res-rp">РП-00000000</strong></div>
+          <div>Статус: <strong id="res-status">Не на учёте</strong></div>
+          <div>Дата постановки: <strong id="res-date">—</strong></div>
+        </div>
+        <button class="btn" style="width:100%;background:#ca8a04;" onclick="toggleMilitaryReg()">Встать / Сняться с воинского учёта</button>
+      </div>
+    </section>
+
+    <!-- РТЕК -->
+    <section id="section-rtek" class="hidden">
+      <div class="card">
+        <strong style="font-size:17px;">График отключений электроэнергии (РТЕК)</strong>
+        <p style="font-size:12px;color:#9ca3af;margin:6px 0 14px;">⚡ — плановое отключение света в указанный игровой час (синяя рамка — текущий час)</p>
+        <div class="rtek-controls">
+          <button id="rtek-day-today" class="btn btn-sm" onclick="setRtekDay('today')">Сегодня</button>
+          <button id="rtek-day-tomorrow" class="btn btn-gray btn-sm" onclick="setRtekDay('tomorrow')">Завтра</button>
+          <span style="width:1px;height:20px;background:rgba(255,255,255,0.1);"></span>
+          <button id="rtek-line-all" class="btn btn-sm" onclick="setRtekLine('all')">Все линии (1–3)</button>
+          <button id="rtek-line-1" class="btn btn-gray btn-sm" onclick="setRtekLine(1)">Линия 1</button>
+          <button id="rtek-line-2" class="btn btn-gray btn-sm" onclick="setRtekLine(2)">Линия 2</button>
+          <button id="rtek-line-3" class="btn btn-gray btn-sm" onclick="setRtekLine(3)">Линия 3</button>
+          <button class="btn btn-gray btn-sm" onclick="exportRtekCsv()">Экспортировать в CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table id="rtek-table" class="rtek-table"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- МОДАЛКА ПЕРЕВОДА -->
+<div id="transfer-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <strong style="font-size:16px;display:block;margin-bottom:14px;">Перевод игроку</strong>
+    <input type="text" id="tr-target" class="input" placeholder="Ник получателя">
+    <input type="number" id="tr-amount" class="input" placeholder="Сумма (Ч$)">
+    <input type="text" id="tr-comment" class="input" placeholder="Комментарий (необязательно)">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-gray" onclick="closeTransferModal()">Отмена</button>
+      <button class="btn" onclick="sendTransfer()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА ТОВАРА -->
+<div id="market-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <strong style="font-size:16px;display:block;margin-bottom:14px;">Выставить товар</strong>
+    <select id="m-emoji" class="input">
+      <option value="🚁">🚁 Дрон / БПЛА</option>
+      <option value="⚡">⚡ Генератор</option>
+      <option value="🚗">🚗 Транспорт</option>
+      <option value="🛡️">🛡️ Снаряжение</option>
+      <option value="📦">📦 Прочее</option>
+    </select>
+    <input type="text" id="m-title" class="input" placeholder="Название товара">
+    <input type="number" id="m-price" class="input" placeholder="Цена (Ч$)">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+      <button class="btn btn-gray" onclick="closeMarketModal()">Отмена</button>
+      <button class="btn btn-green" onclick="publishMarketItem()">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<div id="push-toast" class="push-toast hidden"></div>
+
+<script>
+const BASE_URL = "https://dronepoint-rp-default-rtdb.europe-west1.firebasedatabase.app";
+const USERS_URL = `${BASE_URL}/dronepoint_arex_pro_users`;
+const MARKET_URL = `${BASE_URL}/dronepoint_market`;
+const RTEK_URL = `${BASE_URL}/dronepoint_rtek`;
+const TIME_URL = `${BASE_URL}/dronepoint_time`;
+const ALARM_URL = `${BASE_URL}/dronepoint_alarm`;
+const BANK_MSG_URL = `${BASE_URL}/dronepoint_bank_messages`;
+
+let gameTimeState = { day: 1, hour: 12, minute: 0, speed: 1, updatedAt: 0 };
+let alarmState = { active: false, zone: 'Весь город', text: '', updatedAt: 0 };
+let lastAlarmUpdatedAt = null;
+let lastBankMsgId = null;
+let lastTxCount = null;
+let allBankMessages = [];
+let marketItems = {};
+let soundEnabled = localStorage.getItem('dp_sound_enabled') !== '0';
+let sharedAudioCtx = null;
+
+function getAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+  if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+  return sharedAudioCtx;
+}
+document.addEventListener('pointerdown', () => getAudioContext(), { passive: true });
+document.addEventListener('keydown', () => getAudioContext(), { passive: true });
+
+function updateSoundButton() {
+  const btn = document.getElementById('sound-toggle-btn');
+  if (!btn) return;
+  btn.textContent = soundEnabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+  btn.className = soundEnabled ? 'btn btn-green btn-sm' : 'btn btn-gray btn-sm';
+}
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('dp_sound_enabled', soundEnabled ? '1' : '0');
+  updateSoundButton();
+  if (soundEnabled) { getAudioContext(); playBankMsgSound(); }
+}
+function playTone(freq, duration, type = 'sine', vol = 0.12) {
+  if (!soundEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(now); osc.stop(now + duration + 0.02);
+}
+function playAlarmSiren() {
+  playTone(540, 0.45, 'sawtooth', 0.12);
+  setTimeout(() => playTone(780, 0.45, 'sawtooth', 0.12), 500);
+}
+function playAllClearSound() {
+  [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'sine', 0.1), i * 160));
+}
+function playBankMsgSound() {
+  [880, 1174.66].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.11), i * 140));
+}
+
+function showPushToast(html) {
+  const box = document.getElementById('push-toast');
+  box.innerHTML = html;
+  box.classList.remove('hidden');
+  clearTimeout(window._pushTimer);
+  window._pushTimer = setTimeout(() => box.classList.add('hidden'), 6000);
+}
+
+function getGameTime() {
+  let totalMinutes = ((Number(gameTimeState.day || 1) - 1) * 1440) +
+    (Number(gameTimeState.hour || 0) * 60) + Number(gameTimeState.minute || 0);
+  const speed = Number(gameTimeState.speed ?? 1);
+  const updatedAt = Number(gameTimeState.updatedAt || 0);
+  if (speed > 0 && updatedAt > 0) {
+    totalMinutes += Math.floor(Math.max(0, (Date.now() - updatedAt) / 1000) * speed);
+  }
+  const day = Math.floor(totalMinutes / 1440) + 1;
+  const minuteOfDay = ((totalMinutes % 1440) + 1440) % 1440;
+  const hour = Math.floor(minuteOfDay / 60);
+  const minute = minuteOfDay % 60;
+  return {
+    day, hour, minute,
+    isNight: hour >= 22 || hour < 6,
+    timeStr: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+    paused: speed === 0
+  };
+}
+function nowStr() {
+  const gt = getGameTime();
+  return `День ${gt.day}, ${gt.timeStr}`;
+}
+
+let lastRenderedGameHour = -1;
+function updateGameClock() {
+  const gt = getGameTime();
+  const badge = document.getElementById('game-clock-badge');
+  if (badge) {
+    badge.textContent = `${gt.isNight ? '🌙' : '☀️'} Игровое время: ${gt.timeStr} (День ${gt.day})${gt.paused ? ' ⏸' : ''}`;
+    badge.classList.toggle('night', gt.isNight);
+  }
+  if (gt.hour !== lastRenderedGameHour) {
+    lastRenderedGameHour = gt.hour;
+    renderSchedule();
+  }
+}
+
+let currentUser = null, safeKey = null, filterType = 'all', rtekDay = 'today', rtekLine = 'all';
+let rtekData = {
+  today: { 1: [], 2: [], 3: [2, 3, 4, 10, 11, 12, 13, 19, 20, 21] },
+  tomorrow: { 1: [], 2: [], 3: [0, 6, 7, 15, 16, 23] }
+};
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+function initials(name) {
+  return (name || 'ИГ').trim().slice(0, 2).toUpperCase();
+}
+
+window.onload = () => {
+  updateSoundButton();
+  updateGameClock();
+  setInterval(updateGameClock, 1000);
+  setInterval(pollLiveUpdates, 4000);
+  const saved = localStorage.getItem('dp_arex_nick');
+  if (saved) autoLogin(saved);
+};
+
+async function pollLiveUpdates() {
+  if (!safeKey) return;
+  try {
+    const [tRes, aRes, mRes, uRes, mkRes, rRes] = await Promise.all([
+      fetch(`${TIME_URL}.json`), fetch(`${ALARM_URL}.json`), fetch(`${BANK_MSG_URL}.json`),
+      fetch(`${USERS_URL}/${safeKey}.json`), fetch(`${MARKET_URL}.json`), fetch(`${RTEK_URL}.json`)
+    ]);
+    const [tData, aData, bMsgs, uData, mkData, rData] = await Promise.all([
+      tRes.json(), aRes.json(), mRes.json(), uRes.json(), mkRes.json(), rRes.json()
+    ]);
+    if (tData && typeof tData === 'object') {
+      gameTimeState = { ...gameTimeState, ...tData };
+      lastRenderedGameHour = -1;
+      updateGameClock();
+    }
+    applyAlarmState(aData);
+    if (mkData && typeof mkData === 'object') {
+      marketItems = mkData;
+      renderMarket();
+    } else {
+      marketItems = {};
+      renderMarket();
+    }
+    if (rData && typeof rData === 'object') {
+      rtekData = { ...rtekData, ...rData };
+      renderSchedule();
+    }
+    if (uData) {
+      const txs = Array.isArray(uData.transactions) ? uData.transactions : [];
+      if (lastTxCount !== null && txs.length > lastTxCount) {
+        const lastTx = txs[txs.length - 1];
+        if (lastTx && lastTx.type === 'in') {
+          playBankMsgSound();
+          showPushToast(`<strong style="color:#34d399;">💳 Поступление</strong><br>${escapeHtml(lastTx.title)}: <strong>+${Number(lastTx.amount).toLocaleString('ru-RU')} Ч$</strong>`);
+        }
+      }
+      lastTxCount = txs.length;
+      currentUser = uData;
+    }
+    applyBankMessages(bMsgs);
+    renderUserUI();
+  } catch (e) {}
+}
+
+function applyAlarmState(data) {
+  if (!data || typeof data !== 'object') return;
+  const banner = document.getElementById('alarm-banner');
+  const prevUpdated = lastAlarmUpdatedAt;
+  lastAlarmUpdatedAt = data.updatedAt || 0;
+  alarmState = data;
+  if (data.active) {
+    banner.classList.remove('hidden', 'allclear');
+    const zoneTxt = data.zone ? ` • ${escapeHtml(data.zone)}` : '';
+    const customTxt = data.text ? ` — ${escapeHtml(data.text)}` : ' Немедленно пройдите в укрытие!';
+    banner.innerHTML = `🚨 ВОЗДУШНАЯ ТРЕВОГА${zoneTxt}!${customTxt}`;
+    if (prevUpdated !== null && prevUpdated !== lastAlarmUpdatedAt) {
+      playAlarmSiren();
+      showPushToast(`<strong style="color:#f87171;">🚨 ВОЗДУШНАЯ ТРЕВОГА!</strong>`);
+    }
+  } else if (data.updatedAt && (Date.now() - Number(data.updatedAt) < 120000)) {
+    banner.classList.remove('hidden');
+    banner.classList.add('allclear');
+    banner.innerHTML = `✅ ОТБОЙ ВОЗДУШНОЙ ТРЕВОГИ${data.zone ? ' • ' + escapeHtml(data.zone) : ''}.`;
+    if (prevUpdated !== null && prevUpdated !== lastAlarmUpdatedAt) playAllClearSound();
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function applyBankMessages(globalObj) {
+  const list = [];
+  if (globalObj && typeof globalObj === 'object') {
+    Object.entries(globalObj).forEach(([id, msg]) => {
+      if (msg && (!msg.targetKey || msg.targetKey === 'all' || msg.targetKey === safeKey)) {
+        list.push({ id, ...msg });
+      }
+    });
+  }
+  if (currentUser && Array.isArray(currentUser.bankMessages)) {
+    currentUser.bankMessages.forEach((msg, idx) => list.push({ id: 'priv_' + idx, ...msg }));
+  }
+  list.sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+  allBankMessages = list;
+  const latest = list[0];
+  if (latest && lastBankMsgId !== null && lastBankMsgId !== latest.id) {
+    playBankMsgSound();
+    showPushToast(`<strong style="color:#93c5fd;">💳 Радовск Банк</strong><br>${escapeHtml(latest.text || latest.title || 'Новое сообщение')}`);
+    document.getElementById('bank-notif-badge').classList.remove('hidden');
+  }
+  if (latest) lastBankMsgId = latest.id;
+  renderBankMessages();
+}
+
+function renderBankMessages() {
+  const box = document.getElementById('bank-msg-list');
+  document.getElementById('bank-msg-count').textContent = allBankMessages.length;
+  if (!allBankMessages.length) {
+    box.innerHTML = `<div style="font-size:12px;color:#6b7280;">Нет новых уведомлений от банка</div>`;
+    return;
+  }
+  box.innerHTML = allBankMessages.slice(0, 15).map(m => `
+    <div class="bank-msg-item">
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <strong style="color:#e5e7eb;">${escapeHtml(m.title || 'Уведомление банка')}</strong>
+        <span style="font-size:11px;color:#6b7280;">${escapeHtml(m.date || '')}</span>
+      </div>
+      <div style="color:#cbd5e1;margin-top:3px;">${escapeHtml(m.text || '')}</div>
+    </div>`).join('');
+}
+
+async function autoLogin(key) {
+  try {
+    const res = await fetch(`${USERS_URL}/${key}.json`);
+    const data = await res.json();
+    if (data) {
+      currentUser = data;
+      safeKey = key;
+      enterPortal();
+    }
+  } catch (e) {}
+}
+
+function generateRpId(nick) {
+  let hash = 0;
+  for (let i = 0; i < nick.length; i++) hash = ((hash << 5) - hash) + nick.charCodeAt(i) | 0;
+  return 'РП-' + Math.abs(hash).toString(16).toUpperCase().padStart(8, 'C').slice(0, 8);
+}
+
+async function loginOrRegister() {
+  getAudioContext();
+  const nick = document.getElementById('login-nick').value.trim();
+  if (!nick) return alert('Введите игровой ник');
+  safeKey = nick.replace(/[.#$\[\]]/g, '_');
+  const status = document.getElementById('auth-status');
+  status.style.color = '#9ca3af';
+  status.textContent = 'Вход в систему...';
+  try {
+    const res = await fetch(`${USERS_URL}/${safeKey}.json`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let user = await res.json();
+    if (!user) {
+      user = {
+        nick, role: 'Житель', job: 'Житель', age: 19, rpNumber: generateRpId(nick),
+        wanted: false, militaryRegDate: '', balance: 1590, cvv: Math.floor(100 + Math.random() * 899),
+        transactions: [{ title: 'Стартовый капитал • dronepoint_arex_pro', date: nowStr(), amount: 1590, type: 'in' }]
+      };
+      await fetch(`${USERS_URL}/${safeKey}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user)
+      });
+    }
+    currentUser = user;
+    localStorage.setItem('dp_arex_nick', safeKey);
+    enterPortal();
+  } catch (e) {
+    status.style.color = '#f87171';
+    status.textContent = 'Ошибка доступа к Firebase: ' + e.message;
+  }
+}
+
+function logout() {
+  localStorage.removeItem('dp_arex_nick');
+  currentUser = null; safeKey = null; lastTxCount = null; lastBankMsgId = null;
+  document.getElementById('app-container').classList.add('hidden');
+  document.getElementById('auth-screen').classList.remove('hidden');
+}
+
+function enterPortal() {
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-container').classList.remove('hidden');
+  renderUserUI();
+  renderSchedule();
+  pollLiveUpdates();
+}
+
+function switchGlobalTab(tab) {
+  ['bank', 'market', 'registry', 'rtek'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+    document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'bank') document.getElementById('bank-notif-badge').classList.add('hidden');
+}
+
+function switchRegistrySub(sub) {
+  document.getElementById('sub-passport').classList.toggle('active', sub === 'passport');
+  document.getElementById('sub-reserv').classList.toggle('active', sub === 'reserv');
+  document.getElementById('registry-passport-box').classList.toggle('hidden', sub !== 'passport');
+  document.getElementById('registry-reserv-box').classList.toggle('hidden', sub !== 'reserv');
+}
+
+function renderUserUI() {
+  if (!currentUser) return;
+  const ini = initials(currentUser.nick);
+  const bal = Number(currentUser.balance || 0);
+  const txs = Array.isArray(currentUser.transactions) ? currentUser.transactions : [];
+  document.getElementById('hdr-initials').textContent = ini;
+  document.getElementById('card-initials').textContent = ini;
+  document.getElementById('doc-initials').textContent = ini;
+  document.getElementById('bank-username').textContent = currentUser.nick;
+  document.getElementById('bank-role').textContent = currentUser.role || 'Житель';
+  document.getElementById('bank-balance').textContent = `${bal.toLocaleString('ru-RU')} Ч$`;
+  document.getElementById('market-balance').textContent = `Ваш баланс: ${bal.toLocaleString('ru-RU')} Ч$`;
+  document.getElementById('card-holder').textContent = `${currentUser.nick.toUpperCase()} • ${(currentUser.role || 'ЖИТЕЛЬ').toUpperCase()}`;
+  document.getElementById('card-cvv').textContent = `CVV: ${currentUser.cvv || '000'}`;
+
+  const sumIn = txs.filter(t => t.type === 'in').reduce((s, t) => s + Number(t.amount || 0), 0);
+  const sumOut = txs.filter(t => t.type === 'out').reduce((s, t) => s + Number(t.amount || 0), 0);
+  document.getElementById('stat-in').textContent = `+${sumIn.toLocaleString('ru-RU')} Ч$`;
+  document.getElementById('stat-out').textContent = `-${sumOut.toLocaleString('ru-RU')} Ч$`;
+  document.getElementById('tx-count').textContent = `Операций: ${txs.length}`;
+
+  const filtered = txs.slice().reverse().filter(t => filterType === 'all' || t.type === filterType);
+  document.getElementById('tx-list').innerHTML = filtered.length ? filtered.map(t => `
+    <div class="tx-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="tx-icon ${t.type === 'out' ? 'out' : ''}">${t.type === 'out' ? '↗' : '↙'}</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;">${escapeHtml(t.title)}</div>
+          <div style="font-size:11px;color:#8b95a5;">${escapeHtml(t.date || '')}</div>
+        </div>
+      </div>
+      <strong style="color:${t.type === 'out' ? '#f87171' : '#34d399'};">${t.type === 'out' ? '-' : '+'}${Number(t.amount).toLocaleString('ru-RU')} Ч$</strong>
+    </div>`).join('') : `<div style="font-size:13px;color:#6b7280;padding:14px 0;">Операций пока нет</div>`;
+
+  const rp = currentUser.rpNumber || generateRpId(currentUser.nick);
+  const age = Number(currentUser.age || 19);
+  const wanted = Boolean(currentUser.wanted);
+  document.getElementById('doc-nick').textContent = currentUser.nick;
+  document.getElementById('doc-rp').textContent = `РП-номер: ${rp}`;
+  document.getElementById('doc-age').textContent = `${age} лет`;
+  document.getElementById('doc-role').textContent = currentUser.role || 'Житель';
+  document.getElementById('doc-wanted-txt').textContent = wanted ? 'В РОЗЫСКЕ' : 'В розыске не числится';
+  const wb = document.getElementById('doc-wanted-banner');
+  wb.textContent = wanted ? '🚨 ВНИМАНИЕ: Гражданин объявлен в розыск' : 'В розыске не числится';
+  wb.classList.toggle('active', wanted);
+
+  document.getElementById('res-nick').textContent = currentUser.nick;
+  document.getElementById('res-age').textContent = age;
+  document.getElementById('res-rp').textContent = rp;
+  document.getElementById('res-status').textContent = currentUser.militaryRegDate ? 'На учёте' : 'Не на учёте';
+  document.getElementById('res-date').textContent = currentUser.militaryRegDate || '—';
+}
+
+function setHistoryFilter(type) {
+  filterType = type;
+  ['all', 'in', 'out'].forEach(k => document.getElementById(`filter-${k}`).classList.toggle('active', k === type));
+  renderUserUI();
+}
+
+async function saveCurrentUser() {
+  currentUser.transactions = (currentUser.transactions || []).slice(-100);
+  await fetch(`${USERS_URL}/${safeKey}.json`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(currentUser)
+  });
+  renderUserUI();
+}
+
+async function claimDailyBonus() {
+  const gt = getGameTime();
+  if (currentUser.lastBonusDay === gt.day) return alert('Вы уже забрали сбор за этот игровой день');
+  currentUser.lastBonusDay = gt.day;
+  currentUser.balance = Number(currentUser.balance || 0) + 100;
+  currentUser.transactions = currentUser.transactions || [];
+  currentUser.transactions.push({ title: 'Ежедневный сбор', date: nowStr(), amount: 100, type: 'in' });
+  await saveCurrentUser();
+}
+
+async function depositBonus() {
+  currentUser.balance = Number(currentUser.balance || 0) + 250;
+  currentUser.transactions = currentUser.transactions || [];
+  currentUser.transactions.push({ title: 'Депозитное начисление', date: nowStr(), amount: 250, type: 'in' });
+  await saveCurrentUser();
+}
+
+function openTransferModal() { document.getElementById('transfer-modal').classList.remove('hidden'); }
+function closeTransferModal() { document.getElementById('transfer-modal').classList.add('hidden'); }
+
+async function sendTransfer() {
+  const targetNick = document.getElementById('tr-target').value.trim();
+  const amount = Math.floor(Number(document.getElementById('tr-amount').value));
+  const comment = document.getElementById('tr-comment').value.trim();
+  if (!targetNick || !amount || amount <= 0) return alert('Укажите получателя и сумму');
+  if (Number(currentUser.balance || 0) < amount) return alert('Недостаточно средств');
+  const targetKey = targetNick.replace(/[.#$\[\]]/g, '_');
+  const res = await fetch(`${USERS_URL}/${targetKey}.json`);
+  const targetUser = await res.json();
+  if (!targetUser) return alert('Игрок не найден');
+
+  currentUser.balance = Number(currentUser.balance) - amount;
+  currentUser.transactions = currentUser.transactions || [];
+  currentUser.transactions.push({ title: `Перевод ${targetUser.nick}${comment ? ' • ' + comment : ''}`, date: nowStr(), amount, type: 'out' });
+  targetUser.balance = Number(targetUser.balance || 0) + amount;
+  targetUser.transactions = targetUser.transactions || [];
+  targetUser.transactions.push({ title: `Перевод от ${currentUser.nick}${comment ? ' • ' + comment : ''}`, date: nowStr(), amount, type: 'in' });
+
+  await Promise.all([
+    saveCurrentUser(),
+    fetch(`${USERS_URL}/${targetKey}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(targetUser) })
+  ]);
+  closeTransferModal();
+}
+
+function openMarketModal() { document.getElementById('market-modal').classList.remove('hidden'); }
+function closeMarketModal() { document.getElementById('market-modal').classList.add('hidden'); }
+
+async function publishMarketItem() {
+  const title = document.getElementById('m-title').value.trim();
+  const price = Math.floor(Number(document.getElementById('m-price').value));
+  const emoji = document.getElementById('m-emoji').value;
+  if (!title || !price || price <= 0) return alert('Заполните название и цену');
+  await fetch(`${MARKET_URL}.json`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, price, emoji, seller: currentUser.nick, sellerKey: safeKey, createdAt: nowStr() })
+  });
+  closeMarketModal();
+  pollLiveUpdates();
+}
+
+function renderMarket() {
+  const entries = Object.entries(marketItems || {});
+  document.getElementById('market-list').innerHTML = entries.length ? entries.map(([id, item]) => `
+    <div class="m-card">
+      <div>
+        <div class="m-emoji">${escapeHtml(item.emoji || '📦')}</div>
+        <div style="font-weight:700;font-size:15px;">${escapeHtml(item.title)}</div>
+        <div style="font-size:12px;color:#8b95a5;margin-top:4px;">Продавец: ${escapeHtml(item.seller || 'Игрок')}</div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#34d399;">${Number(item.price).toLocaleString('ru-RU')} Ч$</strong>
+        <button class="btn btn-sm" onclick="buyMarketItem('${id}')">Купить</button>
+      </div>
+    </div>`).join('') : `<div style="color:#6b7280;font-size:13px;">Товаров пока нет</div>`;
+}
+
+async function buyMarketItem(id) {
+  const item = marketItems[id];
+  if (!item) return;
+  const price = Number(item.price || 0);
+  if (Number(currentUser.balance || 0) < price) return alert('Недостаточно средств');
+  currentUser.balance = Number(currentUser.balance) - price;
+  currentUser.transactions = currentUser.transactions || [];
+  currentUser.transactions.push({ title: `Покупка: ${item.title}`, date: nowStr(), amount: price, type: 'out' });
+  await Promise.all([saveCurrentUser(), fetch(`${MARKET_URL}/${id}.json`, { method: 'DELETE' })]);
+  pollLiveUpdates();
+}
+
+async function changeAge() {
+  const val = prompt('Введите новый возраст в РП (14–99):', currentUser.age || 19);
+  const age = Number(val);
+  if (!age || age < 14 || age > 99) return;
+  currentUser.age = age;
+  await saveCurrentUser();
+}
+
+async function toggleMilitaryReg() {
+  currentUser.militaryRegDate = currentUser.militaryRegDate ? '' : nowStr();
+  await saveCurrentUser();
+}
+
+function setRtekDay(day) {
+  rtekDay = day;
+  document.getElementById('rtek-day-today').className = day === 'today' ? 'btn btn-sm' : 'btn btn-gray btn-sm';
+  document.getElementById('rtek-day-tomorrow').className = day === 'tomorrow' ? 'btn btn-sm' : 'btn btn-gray btn-sm';
+  renderSchedule();
+}
+function setRtekLine(line) {
+  rtekLine = line;
+  ['all', 1, 2, 3].forEach(l => document.getElementById(`rtek-line-${l}`).className = line === l ? 'btn btn-sm' : 'btn btn-gray btn-sm');
+  renderSchedule();
+}
+function renderSchedule() {
+  const tbl = document.getElementById('rtek-table');
+  if (!tbl) return;
+  const nowH = getGameTime().hour;
+  const dayObj = (rtekData && rtekData[rtekDay]) || {};
+  const lines = rtekLine === 'all' ? [1, 2, 3] : [Number(rtekLine)];
+  let html = '<thead><tr><th>Линия</th>' +
+    Array.from({ length: 24 }, (_, h) => `<th class="${h === nowH ? 'now-hour' : ''}">${String(h).padStart(2, '0')}</th>`).join('') +
+    '</tr></thead><tbody>';
+  lines.forEach(line => {
+    const offs = Array.isArray(dayObj[line]) ? dayObj[line] : [];
+    html += `<tr><td><strong>Линия ${line}</strong></td>` +
+      Array.from({ length: 24 }, (_, h) => {
+        const isOff = offs.includes(h);
+        return `<td class="${isOff ? 'rtek-off' : ''} ${h === nowH ? 'rtek-now-col' : ''}">${isOff ? '⚡' : '—'}</td>`;
+      }).join('') + '</tr>';
+  });
+  tbl.innerHTML = html + '</tbody>';
+}
+function exportRtekCsv() {
+  const dayObj = (rtekData && rtekData[rtekDay]) || {};
+  const rows = [['Line', ...Array.from({ length: 24 }, (_, h) => `${h}:00`)]];
+  [1, 2, 3].forEach(line => {
+    const offs = Array.isArray(dayObj[line]) ? dayObj[line] : [];
+    rows.push([`Line ${line}`, ...Array.from({ length: 24 }, (_, h) => offs.includes(h) ? 'OFF' : 'ON')]);
+  });
+  const blob = new Blob([rows.map(r => r.join(',')).join('
+')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `rtek_${rtekDay}.csv`;
+  a.click();
+}
+</script>
+</body>
+</html>
